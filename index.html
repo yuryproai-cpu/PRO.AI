@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>PRO Ai - Терминал</title>
     
-    <!-- Версия 1.4 для сброса кэша -->
-    <link rel="stylesheet" href="style.css?v=1.4">
+    <!-- Версия 1.6 -->
+    <link rel="stylesheet" href="style.css?v=1.6">
 </head>
 <body>
 
@@ -27,12 +27,11 @@
 
     <!-- ЭКРАН 2: Ввод имени -->
     <div id="screen2" class="hidden screen-container">
-        <!-- Фоновое видео ожидания -->
-        <video id="idleVideo" playsinline loop preload="auto">
+        <!-- ДОБАВЛЕН АТРИБУТ muted ДЛЯ АВТОЗАПУСКА -->
+        <video id="idleVideo" playsinline loop muted preload="auto">
             <source src="idle.mp4" type="video/mp4">
         </video>
 
-        <!-- Видео реакций (скрыты до нажатия) -->
         <video id="successVideo" class="hidden" playsinline preload="auto">
             <source src="success.mp4" type="video/mp4">
         </video>
@@ -50,6 +49,6 @@
         </div>
     </div>
 
-    <script src="director.js"></script>
+    <script src="director.js?v=1.6"></script>
 </body>
 </html>

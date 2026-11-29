@@ -31,7 +31,7 @@ bootVideo.addEventListener('timeupdate', function () {
 
 document.body.addEventListener('pointerdown', () => {
     if (isActivated) return;
-    if (bootVideo.paused && screen1.style.display !== 'none') {
+    if (bootVideo.paused && !screen1.classList.contains('hidden')) {
         clickCount++;
         if (window.Telegram && window.Telegram.WebApp.HapticFeedback) {
             window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
@@ -51,58 +51,74 @@ function activateSystem() {
 
     introVideo.classList.remove('hidden');
     introVideo.currentTime = 0; 
-    introVideo.play().catch(e => console.error("Ошибка звука:", e));
+    introVideo.play().catch(e => console.error("Ошибка видео:", e));
+}
+
+// Функция перехода на Экран 2
+function goToScreen2() {
+    console.log("Переход на Экран 2");
+    screen1.classList.add('hidden'); 
+    screen2.classList.remove('hidden'); 
+    
+    // ПРИНУДИТЕЛЬНО ВКЛЮЧАЕМ MUTE ПЕРЕД ЗАПУСКОМ
+    idleVideo.muted = true; 
+    idleVideo.currentTime = 0;
+    idleVideo.play().catch(e => {
+        console.log("Автоплей idle.mp4 заблокирован:", e);
+    });
 }
 
 // Когда ВСТУПИТЕЛЬНОЕ ВИДЕО заканчивается -> Переход на Экран 2
-introVideo.addEventListener('ended', () => {
-    screen1.classList.add('hidden'); // Прячем первый экран
-    screen2.classList.remove('hidden'); // Показываем второй
-    idleVideo.play(); // Запускаем фоновое ожидание
-});
+introVideo.addEventListener('ended', goToScreen2);
+
+// Страховка на случай зависания видео
+setTimeout(() => {
+    if (!isActivated) return;
+    if (screen2.classList.contains('hidden') && !screen1.classList.contains('hidden')) {
+        console.log("Страховка: принудительный переход");
+        goToScreen2();
+    }
+}, 25000); 
 
 // --- ЛОГИКА ЭКРАНА 2 (ВВОД ИМЕНИ) ---
 
-// Обработка кнопки "Подтвердить"
 btnConfirm.addEventListener('click', () => {
     if (window.Telegram && window.Telegram.WebApp.HapticFeedback) {
         window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
     }
-    // Сохраняем имя (пока просто в консоль, потом отправим на сервер)
     const name = document.getElementById('usernameInput').value;
     console.log("Сохранено имя:", name);
 
-    uiForm.classList.add('hidden'); // Прячем форму
-    idleVideo.pause(); // Останавливаем фон
+    uiForm.classList.add('hidden'); 
+    idleVideo.pause(); 
     idleVideo.classList.add('hidden');
     
-    successVideo.classList.remove('hidden'); // Показываем успех
+    successVideo.classList.remove('hidden'); 
     successVideo.currentTime = 0;
-    successVideo.play();
+    successVideo.play().catch(e => console.error(e));
 });
 
-// Обработка кнопки "Пропустить"
 btnSkip.addEventListener('click', () => {
     if (window.Telegram && window.Telegram.WebApp.HapticFeedback) {
         window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
     }
-    uiForm.classList.add('hidden'); // Прячем форму
+    uiForm.classList.add('hidden'); 
     idleVideo.pause();
     idleVideo.classList.add('hidden');
     
-    failVideo.classList.remove('hidden'); // Показываем обиду
+    failVideo.classList.remove('hidden'); 
     failVideo.currentTime = 0;
-    failVideo.play();
+    failVideo.play().catch(e => console.error(e));
 });
 
-// Когда видео "Успех" заканчивается -> Переход на Экран 3 (Био)
+// Переход на Экран 3
 successVideo.addEventListener('ended', () => {
     console.log("Переход на Экран 3: Био");
-    document.body.innerHTML = "<h1 style='color:white; background:black; height:100%; display:flex; align-items:center; justify-content:center; margin:0; font-family:sans-serif;'>Экран 3: Био</h1>";
+    document.body.innerHTML = "<h1 style='color:#00ff00; background:black; height:100%; display:flex; align-items:center; justify-content:center; margin:0; font-family:monospace;'>Экран 3: Био</h1>";
 });
 
-// Когда видео "Обида" заканчивается -> Переход на "Сломанный кабинет"
+// Переход на Сломанный кабинет
 failVideo.addEventListener('ended', () => {
     console.log("Переход на Сломанный кабинет");
-    document.body.innerHTML = "<h1 style='color:red; background:black; height:100%; display:flex; align-items:center; justify-content:center; margin:0; font-family:sans-serif;'>СЛОМАННЫЙ КАБИНЕТ (Код нарушен!)</h1>";
+    document.body.innerHTML = "<h1 style='color:red; background:black; height:100%; display:flex; align-items:center; justify-content:center; margin:0; font-family:monospace;'>СЛОМАННЫЙ КАБИНЕТ</h1>";
 });
