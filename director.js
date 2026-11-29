@@ -1,75 +1,83 @@
-// director.js
+const bootVideo = document.getElementById('bootVideo');
+const introVideo = document.getElementById('introVideo');
+const buttonText = document.getElementById('buttonText');
 
-// Настройки наших медиафайлов
-const videoSource = 'splash.mp4'; // Ваше видео (должно быть БЕЗ звука!)
-const audioSource = 'splash.mp3'; // Ваш звук (отдельный файл)
+// ---------------------------------------------------------
+// ЧТО НУЖНО ПРОВЕРИТЬ И ИЗМЕНИТЬ:
+// 1. REQUIRED_CLICKS = 3 (сюжетное требование). Для теста можно поставить 1.
+// 2. PAUSE_TIME = 3.9 (на какой секунде видео встанет на паузу).
+// ---------------------------------------------------------
 
-const stage = document.getElementById('stage');
-const startScreen = document.getElementById('startScreen');
+const REQUIRED_CLICKS = 3; 
+const PAUSE_TIME = 3.9; // Ставим 3.9, чтобы видео точно не успело закончиться (если оно 4 сек)
 
-// 1. Создаем элементы в памяти (они еще не в HTML)
-const videoEl = document.createElement('video');
-videoEl.src = videoSource;
-videoEl.playsInline = true;
-videoEl.muted = true; // Обязательно для автозапуска без клика
-videoEl.style.display = 'none'; // Прячем от глаз
+let isActivated = false; 
+let clickCount = 0;
+let clickTimer;
 
-const audioEl = document.createElement('audio');
-audioEl.src = audioSource;
-audioEl.preload = 'auto';
-
-let isReady = false;
-
-// 2. Ждем, пока ОБА файла будут готовы к плавному воспроизведению
-let videoReady = false;
-let audioReady = false;
-
-function checkReady() {
-    if (videoReady && audioReady) {
-        isReady = true;
-        console.log("Режиссер: Видео и звук загружены. Готов к работе.");
+// 1. Ловим момент для паузы (когда заканчивается загрузка и появляется кнопка)
+bootVideo.addEventListener('timeupdate', function () {
+    if (bootVideo.currentTime >= PAUSE_TIME && !bootVideo.paused) {
+        bootVideo.pause();
+        
+        // Как только видео встало на паузу — показываем наш HTML-текст
+        buttonText.classList.remove('hidden');
+        console.log("Видео на паузе. Ждем клики.");
     }
-}
-
-videoEl.addEventListener('canplaythrough', () => { videoReady = true; checkReady(); }, { once: true });
-audioEl.addEventListener('canplaythrough', () => { audioReady = true; checkReady(); }, { once: true });
-
-// 3. Действие при клике на экран старта
-startScreen.addEventListener('click', () => {
-    if (!isReady) {
-        console.log("Подождите, идет загрузка...");
-        return; 
-    }
-
-    // Прячем кнопку старта
-    startScreen.style.display = 'none';
-
-    // Выводим видео на сцену
-    videoEl.style.display = 'block';
-    stage.appendChild(videoEl);
-
-    // Включаем звук видео на 0 (мы будем использовать отдельный аудиопоток)
-    videoEl.volume = 0; 
-    
-    // Начинаем воспроизведение видео
-    videoEl.play().then(() => {
-        // Как только видео пошло, показываем его (убираем opacity 0)
-        setTimeout(() => videoEl.classList.add('ready'), 50);
-
-        // Запускаем аудио СТРОГО в тот же момент
-        audioEl.currentTime = videoEl.currentTime;
-        audioEl.play();
-    }).catch(e => console.error("Ошибка видео:", e));
 });
 
-// 4. СИНХРОНИЗАЦИЯ (Самое важное)
-// Если видео вдруг буферизуется (зависнет), ставим аудио на паузу
-videoEl.addEventListener('waiting', () => audioEl.pause());
-// Когда видео снова готово играть, запускаем аудио
-videoEl.addEventListener('playing', () => audioEl.play());
+// 2. Ловим клики пользователя
+document.body.addEventListener('click', () => {
+    // Если уже активировано — ничего не делаем
+    if (isActivated) return;
 
-// 5. Конец видео
-videoEl.addEventListener('ended', () => {
-    audioEl.pause();
-    stage.innerHTML = "<h1 style='color:white;'>Экран 2: Как тебя зовут?</h1>";
+    // Считаем клики только если видео на паузе (т.е. мы на экране с кнопкой)
+    if (bootVideo.paused && bootVideo.currentTime > 0) {
+        clickCount++;
+        console.log(`Клик: ${clickCount} из ${REQUIRED_CLICKS}`);
+
+        // Тактильная отдача (вибрация в Telegram)
+        if (window.Telegram && window.Telegram.WebApp.HapticFeedback) {
+            window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+        }
+
+        // Сбрасываем счетчик, если пользователь медлит
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => { 
+            clickCount = 0; 
+            console.log("Счетчик сброшен (слишком медленно).");
+        }, 1500);
+
+        // Если набрали нужное количество кликов
+        if (clickCount >= REQUIRED_CLICKS) {
+            activateSystem();
+        }
+    }
+});
+
+function activateSystem() {
+    if (isActivated) return;
+    isActivated = true;
+    console.log("Система активирована! Запуск intro.mp4");
+
+    // Прячем первый экран
+    bootVideo.classList.add('hidden');
+    buttonText.classList.add('hidden'); // Прячем текст
+    bootVideo.pause();
+
+    // Показываем второе видео (если его файла нет, будет черный экран, но код сработает)
+    introVideo.classList.remove('hidden');
+    introVideo.currentTime = 0; // Принудительно с начала
+    
+    // Запускаем со звуком
+    introVideo.play().catch(e => console.error("Ошибка звука:", e));
+}
+
+// 3. Когда второе видео закончится
+introVideo.addEventListener('ended', () => {
+    console.log("Видео закончилось. Переход к вводу имени.");
+    
+    // Временная заглушка для визуальной проверки
+    document.body.style.backgroundColor = "white";
+    document.body.innerHTML = "<h1 style='color:black; text-align:center; margin-top: 50%; font-family: sans-serif;'>Экран 2: Как тебя зовут?</h1>";
 });
