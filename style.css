@@ -45,16 +45,16 @@ video::-webkit-media-controls {
     left: 50%;
     transform: translate(-50%, -50%);
     
-    /* Шрифт 30px, чтобы влезал в кнопку */
+    /* Шрифт уменьшен до 20px, чтобы точно влез в кнопку */
     color: #ffffff;
     font-family: 'Courier New', Courier, monospace;
     font-weight: bold;
-    font-size: 30px; 
+    font-size: 20px; 
     text-align: center;
-    line-height: 1.2; 
+    line-height: 1.0; /* Уменьшили расстояние между строками */
     
     /* Плотная тень для читаемости */
-    text-shadow: 2px 2px 0px #000, -2px -2px 0px #000, 2px -2px 0px #000, -2px 2px 0px #000, 0 0 15px rgba(0,0,0,0.8);
+    text-shadow: 1px 1px 0px #000, -1px -1px 0px #000, 1px -1px 0px #000, -1px 1px 0px #000, 0 0 10px rgba(0,0,0,0.8);
     
     z-index: 10;
     pointer-events: none; 
