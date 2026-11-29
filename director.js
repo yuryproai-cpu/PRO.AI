@@ -4,18 +4,18 @@ const buttonText = document.getElementById('buttonText');
 
 // --- НАСТРОЙКИ ---
 const REQUIRED_CLICKS = 3; 
-const PAUSE_TIME = 3.5; // Останавливаем на 3.5 сек (кнопка висит с 2 до 4 сек)
+const PAUSE_TIME = 3.5; 
 
 let isActivated = false; 
 let clickCount = 0;
 let clickTimer;
 
-// 1. Ловим момент для паузы
+// 1. Ловим момент для паузы на красной кнопке
 bootVideo.addEventListener('timeupdate', function () {
     if (bootVideo.currentTime >= PAUSE_TIME && !bootVideo.paused) {
         bootVideo.pause();
-        buttonText.classList.remove('hidden'); // Показываем текст
-        console.log("СИСТЕМА: Видео на паузе на " + bootVideo.currentTime + " сек. Ждем клики.");
+        buttonText.classList.remove('hidden'); 
+        console.log("СИСТЕМА: Видео на паузе. Ждем клики.");
     }
 });
 
@@ -23,22 +23,18 @@ bootVideo.addEventListener('timeupdate', function () {
 document.body.addEventListener('pointerdown', () => {
     if (isActivated) return;
 
-    // Считаем клики, только если видео на паузе
     if (bootVideo.paused) {
         clickCount++;
         console.log("КЛИК: " + clickCount + " из " + REQUIRED_CLICKS);
 
-        // Вибрация (если поддерживается)
+        // Вибрация
         if (window.Telegram && window.Telegram.WebApp.HapticFeedback) {
             window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
         }
 
-        // Сброс, если пользователь медлит
+        // Сброс, если медлит
         clearTimeout(clickTimer);
-        clickTimer = setTimeout(() => { 
-            clickCount = 0; 
-            console.log("СЧЕТЧИК СБРОШЕН (слишком медленно).");
-        }, 1500);
+        clickTimer = setTimeout(() => { clickCount = 0; }, 1500);
 
         // Активация
         if (clickCount >= REQUIRED_CLICKS) {
@@ -47,10 +43,11 @@ document.body.addEventListener('pointerdown', () => {
     }
 });
 
+// 3. Запуск второго видео
 function activateSystem() {
     if (isActivated) return;
     isActivated = true;
-    console.log("УСПЕХ: Система активирована!");
+    console.log("УСПЕХ: Система активирована! Запуск intro.mp4");
 
     // Прячем первый экран и текст
     bootVideo.classList.add('hidden');
@@ -61,17 +58,18 @@ function activateSystem() {
     introVideo.classList.remove('hidden');
     introVideo.currentTime = 0; 
     
-    // Запуск второго видео
+    // Запуск
     introVideo.play().catch(e => {
         console.error("ОШИБКА: Не удалось запустить intro.mp4:", e);
-        // Заглушка, если файла intro.mp4 еще нет
-        document.body.innerHTML = "<div style='color:#00ff00; background:black; width:100%; height:100%; display:flex; justify-content:center; align-items:center; font-size:24px; text-align:center; padding:20px; box-sizing:border-box; font-family:sans-serif;'>КЛИКИ СРАБОТАЛИ!<br><br>(Но файл intro.mp4 пока не готов)</div>";
+        document.body.innerHTML = "<div style='color:#ff0000; background:black; width:100%; height:100%; display:flex; justify-content:center; align-items:center; font-size:24px; text-align:center; padding:20px; box-sizing:border-box; font-family:sans-serif;'>ОШИБКА ЗАПУСКА ВИДЕО.<br><br>Проверьте, что файл intro.mp4 загружен.</div>";
     });
 }
 
-// 3. Переход после второго видео
+// 4. Переход после окончания второго видео
 introVideo.addEventListener('ended', () => {
-    console.log("УСПЕХ: Второе видео закончилось. Переход на Экран 2.");
+    console.log("УСПЕХ: Видео intro.mp4 закончилось. Переход на Экран 2.");
+    
+    // Временная заглушка для проверки перехода
     document.body.style.backgroundColor = "white";
     document.body.innerHTML = "<h1 style='color:black; text-align:center; margin-top: 50%; font-family: sans-serif;'>Экран 2: Как тебя зовут?</h1>";
 });

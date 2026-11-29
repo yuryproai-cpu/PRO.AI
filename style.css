@@ -24,8 +24,8 @@ body, html {
 video {
     width: 100%;
     height: 100%;
-    object-fit: contain; /* Видео 9:16 показывается полностью */
-    pointer-events: none; /* Отключаем клики по самому видео */
+    object-fit: contain; 
+    pointer-events: none; 
 }
 
 /* Скрываем стандартные контролы плеера */
@@ -45,16 +45,16 @@ video::-webkit-media-controls {
     left: 50%;
     transform: translate(-50%, -50%);
     
-    /* Настройки шрифта */
+    /* Шрифт 30px, чтобы влезал в кнопку */
     color: #ffffff;
     font-family: 'Courier New', Courier, monospace;
     font-weight: bold;
-    font-size: 36px; 
+    font-size: 30px; 
     text-align: center;
     line-height: 1.2; 
     
-    /* Тень, чтобы текст не сливался с видео */
-    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.9), 0 0 15px rgba(255, 255, 255, 0.5);
+    /* Плотная тень для читаемости */
+    text-shadow: 2px 2px 0px #000, -2px -2px 0px #000, 2px -2px 0px #000, -2px 2px 0px #000, 0 0 15px rgba(0,0,0,0.8);
     
     z-index: 10;
     pointer-events: none; 
