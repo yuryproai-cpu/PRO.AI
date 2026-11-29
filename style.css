@@ -44,19 +44,18 @@ video::-webkit-media-controls {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+    
+    /* Настройки шрифта */
     color: #ffffff;
     font-family: 'Courier New', Courier, monospace;
     font-weight: bold;
-    font-size: 28px;
+    font-size: 36px; 
     text-align: center;
+    line-height: 1.2; 
     
-    /* Фон и рамка для читаемости на любом фоне */
-    background-color: rgba(0, 0, 0, 0.7); 
-    padding: 15px 25px;
-    border: 2px solid #ff0000;
-    border-radius: 10px;
+    /* Тень, чтобы текст не сливался с видео */
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.9), 0 0 15px rgba(255, 255, 255, 0.5);
     
-    text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
     z-index: 10;
     pointer-events: none; 
     animation: pulse 1s infinite; 
