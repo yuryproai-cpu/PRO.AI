@@ -19,6 +19,7 @@ const PAUSE_TIME = 3.5;
 let isActivated = false; 
 let clickCount = 0;
 let clickTimer;
+let isScreen2Visible = false; // Защита от двойного перехода
 
 // --- ЛОГИКА ЭКРАНА 1 (ЗАСТАВКА) ---
 
@@ -56,11 +57,14 @@ function activateSystem() {
 
 // Функция перехода на Экран 2
 function goToScreen2() {
+    // Если уже перешли, ничего не делаем
+    if (isScreen2Visible) return;
+    isScreen2Visible = true;
+
     console.log("Переход на Экран 2");
     screen1.classList.add('hidden'); 
     screen2.classList.remove('hidden'); 
     
-    // ПРИНУДИТЕЛЬНО ВКЛЮЧАЕМ MUTE ПЕРЕД ЗАПУСКОМ
     idleVideo.muted = true; 
     idleVideo.currentTime = 0;
     idleVideo.play().catch(e => {
@@ -70,15 +74,6 @@ function goToScreen2() {
 
 // Когда ВСТУПИТЕЛЬНОЕ ВИДЕО заканчивается -> Переход на Экран 2
 introVideo.addEventListener('ended', goToScreen2);
-
-// Страховка на случай зависания видео
-setTimeout(() => {
-    if (!isActivated) return;
-    if (screen2.classList.contains('hidden') && !screen1.classList.contains('hidden')) {
-        console.log("Страховка: принудительный переход");
-        goToScreen2();
-    }
-}, 25000); 
 
 // --- ЛОГИКА ЭКРАНА 2 (ВВОД ИМЕНИ) ---
 
