@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>PRO Ai - Терминал</title>
     
-    <!-- Подключаем внешний файл со стилями -->
-    <link rel="stylesheet" href="style.css">
+    <!-- Обновляем версию до 1.1, чтобы сбросить кэш и убрать рамку -->
+    <link rel="stylesheet" href="style.css?v=1.1">
 </head>
 <body>
 
@@ -21,13 +21,12 @@
             <source src="intro.mp4" type="video/mp4">
         </video>
 
-        <!-- НАШ ТЕКСТ: Появится только тогда, когда видео встанет на паузу -->
+        <!-- НАШ ТЕКСТ: Без рамки, в три строки -->
         <div id="buttonText" class="hidden">
             ЖМИ<br>СКОРЕЕ<br>3 РАЗА
         </div>
     </div>
 
-    <!-- Подключаем скрипт -->
     <script src="director.js"></script>
 </body>
 </html>
