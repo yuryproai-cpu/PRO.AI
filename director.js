@@ -2,53 +2,45 @@ const bootVideo = document.getElementById('bootVideo');
 const introVideo = document.getElementById('introVideo');
 const buttonText = document.getElementById('buttonText');
 
-// ---------------------------------------------------------
-// ЧТО НУЖНО ПРОВЕРИТЬ И ИЗМЕНИТЬ:
-// 1. REQUIRED_CLICKS = 3 (сюжетное требование). Для теста можно поставить 1.
-// 2. PAUSE_TIME = 3.9 (на какой секунде видео встанет на паузу).
-// ---------------------------------------------------------
-
+// --- НАСТРОЙКИ ---
 const REQUIRED_CLICKS = 3; 
-const PAUSE_TIME = 3.9; // Ставим 3.9, чтобы видео точно не успело закончиться (если оно 4 сек)
+const PAUSE_TIME = 3.5; // Останавливаем на 3.5 сек (кнопка висит с 2 до 4 сек)
 
 let isActivated = false; 
 let clickCount = 0;
 let clickTimer;
 
-// 1. Ловим момент для паузы (когда заканчивается загрузка и появляется кнопка)
+// 1. Ловим момент для паузы
 bootVideo.addEventListener('timeupdate', function () {
     if (bootVideo.currentTime >= PAUSE_TIME && !bootVideo.paused) {
         bootVideo.pause();
-        
-        // Как только видео встало на паузу — показываем наш HTML-текст
-        buttonText.classList.remove('hidden');
-        console.log("Видео на паузе. Ждем клики.");
+        buttonText.classList.remove('hidden'); // Показываем текст
+        console.log("СИСТЕМА: Видео на паузе на " + bootVideo.currentTime + " сек. Ждем клики.");
     }
 });
 
-// 2. Ловим клики пользователя
-document.body.addEventListener('click', () => {
-    // Если уже активировано — ничего не делаем
+// 2. Ловим касания/клики (pointerdown работает и на ПК, и на телефонах)
+document.body.addEventListener('pointerdown', () => {
     if (isActivated) return;
 
-    // Считаем клики только если видео на паузе (т.е. мы на экране с кнопкой)
-    if (bootVideo.paused && bootVideo.currentTime > 0) {
+    // Считаем клики, только если видео на паузе
+    if (bootVideo.paused) {
         clickCount++;
-        console.log(`Клик: ${clickCount} из ${REQUIRED_CLICKS}`);
+        console.log("КЛИК: " + clickCount + " из " + REQUIRED_CLICKS);
 
-        // Тактильная отдача (вибрация в Telegram)
+        // Вибрация
         if (window.Telegram && window.Telegram.WebApp.HapticFeedback) {
             window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
         }
 
-        // Сбрасываем счетчик, если пользователь медлит
+        // Сброс, если пользователь медлит
         clearTimeout(clickTimer);
         clickTimer = setTimeout(() => { 
             clickCount = 0; 
-            console.log("Счетчик сброшен (слишком медленно).");
+            console.log("СЧЕТЧИК СБРОШЕН (слишком медленно).");
         }, 1500);
 
-        // Если набрали нужное количество кликов
+        // Активация
         if (clickCount >= REQUIRED_CLICKS) {
             activateSystem();
         }
@@ -58,26 +50,27 @@ document.body.addEventListener('click', () => {
 function activateSystem() {
     if (isActivated) return;
     isActivated = true;
-    console.log("Система активирована! Запуск intro.mp4");
+    console.log("УСПЕХ: Система активирована!");
 
-    // Прячем первый экран
     bootVideo.classList.add('hidden');
-    buttonText.classList.add('hidden'); // Прячем текст
+    buttonText.classList.add('hidden'); 
     bootVideo.pause();
 
-    // Показываем второе видео (если его файла нет, будет черный экран, но код сработает)
     introVideo.classList.remove('hidden');
-    introVideo.currentTime = 0; // Принудительно с начала
+    introVideo.currentTime = 0; 
     
-    // Запускаем со звуком
-    introVideo.play().catch(e => console.error("Ошибка звука:", e));
+    // Запуск второго видео
+    introVideo.play().catch(e => {
+        console.error("ОШИБКА: Не удалось запустить intro.mp4 (возможно, файла нет):", e);
+        
+        // Если файла intro.mp4 нет, покажем большой зеленый текст, чтобы вы видели, что клики сработали
+        document.body.innerHTML = "<div style='color:#00ff00; background:black; width:100%; height:100%; display:flex; justify-content:center; align-items:center; font-size:24px; text-align:center; padding:20px; box-sizing:border-box; font-family:sans-serif;'>КЛИКИ СРАБОТАЛИ!<br><br>(Но файл intro.mp4 пока не готов)</div>";
+    });
 }
 
-// 3. Когда второе видео закончится
+// 3. Переход после второго видео
 introVideo.addEventListener('ended', () => {
-    console.log("Видео закончилось. Переход к вводу имени.");
-    
-    // Временная заглушка для визуальной проверки
+    console.log("УСПЕХ: Второе видео закончилось. Переход на Экран 2.");
     document.body.style.backgroundColor = "white";
     document.body.innerHTML = "<h1 style='color:black; text-align:center; margin-top: 50%; font-family: sans-serif;'>Экран 2: Как тебя зовут?</h1>";
 });

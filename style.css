@@ -1,0 +1,70 @@
+/* Сброс базовых отступов */
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background-color: #000;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* Контейнер для видео */
+.video-container {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Настройка видео */
+video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Видео 9:16 показывается полностью */
+    pointer-events: none; /* Отключаем клики по самому видео */
+}
+
+/* Скрываем стандартные контролы плеера */
+video::-webkit-media-controls {
+    display: none !important;
+}
+
+/* Утилита для скрытия элементов */
+.hidden {
+    display: none !important;
+}
+
+/* Стили для текста поверх видео */
+#buttonText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ffffff;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    font-size: 28px;
+    text-align: center;
+    
+    /* Фон и рамка для читаемости на любом фоне */
+    background-color: rgba(0, 0, 0, 0.7); 
+    padding: 15px 25px;
+    border: 2px solid #ff0000;
+    border-radius: 10px;
+    
+    text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+    z-index: 10;
+    pointer-events: none; 
+    animation: pulse 1s infinite; 
+}
+
+/* Анимация пульсации текста */
+@keyframes pulse {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.05); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}

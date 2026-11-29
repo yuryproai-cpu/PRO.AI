@@ -4,69 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>PRO Ai - Терминал</title>
-    <style>
-        body, html {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            background-color: #000;
-            overflow: hidden;
-            user-select: none;
-        }
-
-        /* Контейнер, в котором будут лежать видео друг на друге */
-        .video-container {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* object-fit: contain — видео показывается ПОЛНОСТЬЮ, без обрезки */
-        video {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            pointer-events: none; /* Клики по видео отключены, чтобы не мешали */
-        }
-
-        /* Скрываем стандартные контролы плеера */
-        video::-webkit-media-controls {
-            display: none !important;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* --- СТИЛИ ДЛЯ ТЕКСТА ПОВЕРХ ВИДЕО --- */
-        #buttonText {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: #ffffff;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: bold;
-            font-size: 28px;
-            text-align: center;
-            text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000; /* Красное свечение */
-            z-index: 10;
-            pointer-events: none; /* Текст не перехватывает клики */
-            animation: pulse 1s infinite; /* Анимация пульсации текста */
-        }
-
-        /* Анимация для текста (чтобы привлекал внимание) */
-        @keyframes pulse {
-            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.05); }
-            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        }
-    </style>
+    
+    <!-- Подключаем внешний файл со стилями -->
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -81,12 +21,13 @@
             <source src="intro.mp4" type="video/mp4">
         </video>
 
-        <!-- НАШ ТЕКСТ: Появится только тогда, когда видео встанет на паузу -->
+        <!-- ТЕКСТ: Появится только тогда, когда видео встанет на паузу -->
         <div id="buttonText" class="hidden">
             ЖМИ СКОРЕЕ<br>3 РАЗА
         </div>
     </div>
 
+    <!-- Подключаем скрипт -->
     <script src="director.js"></script>
 </body>
 </html>
