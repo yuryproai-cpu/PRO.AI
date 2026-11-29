@@ -5,25 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>PRO Ai - Терминал</title>
     
-    <!-- Версия 1.3 для сброса кэша -->
-    <link rel="stylesheet" href="style.css?v=1.3">
+    <!-- Версия 1.4 для сброса кэша -->
+    <link rel="stylesheet" href="style.css?v=1.4">
 </head>
 <body>
 
-    <div class="video-container">
-        <!-- Видео 1: Загрузка и красная кнопка (БЕЗ ЗВУКА) -->
+    <!-- ЭКРАН 1: Загрузка и Интро -->
+    <div id="screen1" class="video-container">
         <video id="bootVideo" autoplay muted playsinline preload="auto">
             <source src="boot.mp4" type="video/mp4">
         </video>
 
-        <!-- Видео 2: Робот и логотип (СО ЗВУКОМ) -->
         <video id="introVideo" class="hidden" playsinline preload="auto">
             <source src="intro.mp4" type="video/mp4">
         </video>
 
-        <!-- Текст поверх красной кнопки -->
         <div id="buttonText" class="hidden">
             ЖМИ<br>СКОРЕЕ<br>3 РАЗА
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: Ввод имени -->
+    <div id="screen2" class="hidden screen-container">
+        <!-- Фоновое видео ожидания -->
+        <video id="idleVideo" playsinline loop preload="auto">
+            <source src="idle.mp4" type="video/mp4">
+        </video>
+
+        <!-- Видео реакций (скрыты до нажатия) -->
+        <video id="successVideo" class="hidden" playsinline preload="auto">
+            <source src="success.mp4" type="video/mp4">
+        </video>
+        <video id="failVideo" class="hidden" playsinline preload="auto">
+            <source src="fail.mp4" type="video/mp4">
+        </video>
+
+        <!-- Интерфейс ввода -->
+        <div id="uiForm" class="form-container">
+            <h2>Как тебя зовут?</h2>
+            <input type="text" id="usernameInput" placeholder="Введи имя..." maxlength="20">
+            
+            <button id="btnConfirm" class="main-btn">Подтвердить</button>
+            <button id="btnSkip" class="skip-btn">Пропустить</button>
         </div>
     </div>
 
